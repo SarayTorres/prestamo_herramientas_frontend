@@ -86,14 +86,16 @@ El frontend espera que el backend tenga los siguientes endpoints:
 ## Roles de Usuario
 
 ### Usuario Administrador
-- Ve todos los préstamos del sistema
-- Puede cerrar préstamos
-- Acceso completo a todas las funcionalidades
+- **Lista completa de préstamos**: Ve todos los préstamos del sistema (de todos los usuarios)
+- **Filtro de préstamos**: Acceso a filtros avanzados por fechas de inicio y fin
+- **Devolver préstamos**: Puede cerrar/devolver préstamos de cualquier usuario
+- **Acceso completo**: Todas las funcionalidades del sistema disponibles
 
 ### Usuario Regular
-- Ve solo sus propios préstamos
-- Puede crear nuevos préstamos
-- Acceso limitado según su rol
+- **Lista limitada**: Ve solo sus propios préstamos
+- **Sin filtros**: No tiene acceso a los filtros de fechas
+- **Crear préstamos**: Puede crear nuevos préstamos
+- **Acceso limitado**: Funcionalidades restringidas según su rol
 
 ## Uso del Sistema
 
@@ -103,11 +105,32 @@ El frontend espera que el backend tenga los siguientes endpoints:
 - El sistema redirigirá automáticamente según tu rol
 
 ### 2. Gestionar Préstamos
-- **Ver préstamos**: La tabla muestra todos los préstamos (o solo los tuyos si eres usuario regular)
-- **Crear préstamo**: Haz clic en "Nuevo Préstamo" y completa el formulario
-- **Cerrar préstamo**: Los administradores pueden cerrar préstamos activos
 
-### 3. Navegación
+#### Para Usuarios Regulares:
+- **Ver préstamos**: La tabla muestra solo tus propios préstamos
+- **Crear préstamo**: Haz clic en "Nuevo Préstamo" y completa el formulario
+
+#### Para Usuarios Administradores:
+- **Ver todos los préstamos**: La tabla muestra préstamos de todos los usuarios del sistema
+- **Filtrar por fechas**: Usa los filtros de "Fecha Inicio Desde" y "Fecha Fin Hasta" para buscar préstamos en rangos específicos
+- **Crear préstamo**: Haz clic en "Nuevo Préstamo" y completa el formulario
+- **Devolver préstamos**: Puede cerrar/devolver préstamos de cualquier usuario usando el botón de acción
+
+### 3. Filtros de Préstamos (Solo Administradores)
+
+Los administradores tienen acceso a filtros avanzados para buscar préstamos por fechas:
+
+- **Fecha Inicio Desde**: Muestra préstamos que comenzaron desde esa fecha en adelante
+- **Fecha Fin Hasta**: Muestra préstamos que terminaron hasta esa fecha o antes
+- **Filtro combinado**: Selecciona ambas fechas para buscar préstamos dentro de un rango específico
+- **Limpiar filtros**: Botón para restaurar la vista completa de todos los préstamos
+
+**Ejemplos de uso del filtro:**
+- Solo "Fecha Inicio 1 oct": Muestra préstamos que comenzaron el 1 de octubre o después
+- Solo "Fecha Fin 30 sep": Muestra préstamos que terminaron el 30 de septiembre o antes
+- Ambas fechas "1 oct - 15 oct": Muestra préstamos dentro de ese rango de fechas
+
+### 4. Navegación
 - **Cerrar Sesión**: Botón en la esquina superior derecha
 - **Responsive**: La interfaz se adapta a dispositivos móviles y tablets
 

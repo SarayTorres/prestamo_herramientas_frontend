@@ -31,6 +31,33 @@
                         </div>
                     </div>
 
+                    <!-- Filtros de Fechas (Solo para Administradores) -->
+                    <div id="filtrosAdmin" class="card mb-3" style="display: none;">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="bi bi-funnel me-2"></i>Filtros de Fechas</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="filtroFechaInicio" class="form-label">Fecha Inicio Desde:</label>
+                                    <input type="date" class="form-control" id="filtroFechaInicio">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="filtroFechaFin" class="form-label">Fecha Fin Hasta:</label>
+                                    <input type="date" class="form-control" id="filtroFechaFin">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button type="button" class="btn btn-primary me-2" onclick="aplicarFiltros()">
+                                        <i class="bi bi-search me-1"></i>Filtrar
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="limpiarFiltros()">
+                                        <i class="bi bi-x-circle me-1"></i>Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Tabla de Préstamos -->
                     <div class="card">
                         <div class="card-body">

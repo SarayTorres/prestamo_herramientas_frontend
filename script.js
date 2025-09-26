@@ -12,6 +12,7 @@ function actualizarHerramientas(listaHerramientas) {
 let currentUser = null;
 let isAdmin = false;
 let userDocumento = null;
+let prestamosOriginales = []; // Almacenar los préstamos originales para el filtrado
 
 // Inicialización cuando se carga la página
 document.addEventListener('DOMContentLoaded', function() {
@@ -183,6 +184,9 @@ async function cargarPrestamos() {
                 return true;
             });
         
+        // Almacenar los préstamos originales para el filtrado
+        prestamosOriginales = [...prestamos];
+        
     } catch (error) {
         console.error('Error al cargar préstamos:', error);
         
@@ -338,9 +342,13 @@ function configurarPermisos() {
     if (isAdmin) {
         // Los administradores pueden ver todo
         console.log('Usuario administrador logueado');
+        // Mostrar filtros de fechas para administradores
+        document.getElementById('filtrosAdmin').style.display = 'block';
     } else {
         // Los usuarios regulares tienen restricciones
         console.log('Usuario regular logueado');
+        // Ocultar filtros de fechas para usuarios regulares
+        document.getElementById('filtrosAdmin').style.display = 'none';
     }
 }
 
@@ -375,5 +383,115 @@ function ocultarElementoAdmin(elementoId) {
     if (elemento && !isAdmin) {
         elemento.style.display = 'none';
     }
+}
+
+// Funciones de filtrado por fechas (solo para administradores)
+function aplicarFiltros() {
+    if (!isAdmin) {
+        mostrarAlerta('warning', 'Solo los administradores pueden usar los filtros.');
+        return;
+    }
+    
+    const filtroFechaInicio = document.getElementById('filtroFechaInicio').value;
+    const filtroFechaFin = document.getElementById('filtroFechaFin').value;
+    
+    // Verificar que al menos un filtro esté seleccionado
+    if (!filtroFechaInicio && !filtroFechaFin) {
+        mostrarAlerta('warning', 'Por favor selecciona al menos una fecha para filtrar.');
+        return;
+    }
+    
+    // Verificar que la fecha inicio no sea mayor que la fecha fin
+    if (filtroFechaInicio && filtroFechaFin && filtroFechaInicio > filtroFechaFin) {
+        mostrarAlerta('warning', 'La fecha de inicio no puede ser mayor que la fecha de fin.');
+        return;
+    }
+    
+    // Filtrar préstamos basado en las fechas seleccionadas (rango de fechas)
+    let prestamosFiltrados = prestamosOriginales.filter(prestamo => {
+        let cumpleFiltro = true;
+        
+        // Filtro por fecha de inicio (rango desde)
+        if (filtroFechaInicio) {
+            const fechaInicioPrestamoStr = prestamo.fechaInicio.split('T')[0];
+            if (fechaInicioPrestamoStr < filtroFechaInicio) {
+                cumpleFiltro = false;
+            }
+        }
+        
+        // Filtro por fecha de fin (rango hasta)
+        if (filtroFechaFin && cumpleFiltro) {
+            const fechaFinPrestamoStr = prestamo.fechaFin.split('T')[0];
+            if (fechaFinPrestamoStr > filtroFechaFin) {
+                cumpleFiltro = false;
+            }
+        }
+        
+        return cumpleFiltro;
+    });
+    
+    // Actualizar la lista de préstamos con los filtrados
+    prestamos = prestamosFiltrados;
+    
+    // Mostrar los préstamos filtrados en la tabla
+    mostrarPrestamosEnTabla(prestamosFiltrados);
+    
+    // Mostrar mensaje informativo
+    const mensaje = prestamosFiltrados.length === 0 ? 
+        'No se encontraron préstamos que coincidan con los filtros aplicados.' :
+        `Se encontraron ${prestamosFiltrados.length} préstamo(s) que coinciden con los filtros.`;
+    
+    mostrarAlerta('info', mensaje);
+}
+
+function limpiarFiltros() {
+    if (!isAdmin) {
+        mostrarAlerta('warning', 'Solo los administradores pueden usar los filtros.');
+        return;
+    }
+    
+    // Limpiar los campos de filtro
+    document.getElementById('filtroFechaInicio').value = '';
+    document.getElementById('filtroFechaFin').value = '';
+    
+    // Restaurar todos los préstamos originales
+    prestamos = [...prestamosOriginales];
+    
+    // Mostrar todos los préstamos en la tabla
+    mostrarPrestamosEnTabla(prestamos);
+    
+    mostrarAlerta('success', 'Filtros limpiados. Mostrando todos los préstamos.');
+}
+
+function mostrarPrestamosEnTabla(listaPrestamos) {
+    const tbody = document.querySelector('#prestamosTable tbody');
+    tbody.innerHTML = '';
+    
+    if (listaPrestamos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No hay préstamos que coincidan con los filtros</td></tr>';
+        return;
+    }
+    
+    listaPrestamos.forEach(prestamo => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${prestamo.id}</td>
+            <td>${prestamo.usuario}</td>
+            <td>${prestamo.herramienta}</td>
+            <td>${prestamo.documento}</td>
+            <td>${formatearFecha(prestamo.fechaInicio)}</td>
+            <td>${formatearFecha(prestamo.fechaFin)}</td>
+            <td><span class="badge ${prestamo.estado === 'Activo' ? 'bg-success' : 'bg-danger'}">${prestamo.estado}</span></td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary me-1" onclick="verDetalles(${prestamo.id})" title="Ver detalles">
+                    <i class="bi bi-eye"></i>
+                </button>
+                ${tienePermiso('cerrar_prestamo') ? `<button class="btn btn-sm btn-outline-success" onclick="cerrarPrestamo(${prestamo.id})" title="Cerrar préstamo">
+                    <i class="bi bi-check-circle"></i>
+                </button>` : ''}
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
 }
 
